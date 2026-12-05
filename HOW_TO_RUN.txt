@@ -1,0 +1,139 @@
+================================================================================
+IMAGE PROCESSING USING SEQUENTIAL, PARALLEL & DISTRIBUTED COMPUTING
+COMMANDS, GUI GUIDE & DEMO REFERENCE
+================================================================================
+
+1. SETUP & TERMINAL PREPARATION
+--------------------------------------------------------------------------------
+Open Command Prompt in Project Folder:
+1. Open "D:\Downloads(D)\image processing using sequencing paralell and distributed computing" in File Explorer.
+2. Click the top address bar, type "cmd", and press Enter.
+
+Activate Virtual Environment (Optional Shortcut):
+    .venv\Scripts\activate
+- Lets you type "python" and "streamlit" directly instead of ".venv\Scripts\python.exe" and ".venv\Scripts\streamlit.exe".
+
+Fresh Setup on a New Computer:
+    python -m venv .venv
+    .venv\Scripts\pip install -r requirements.txt
+    .venv\Scripts\python.exe main.py --mode generate-samples
+- Creates a new virtual environment, installs required libraries, and generates the 4 sample test images (512, 1080p, 4K, 8K).
+
+
+2. GUI DASHBOARD COMMAND
+--------------------------------------------------------------------------------
+Launch the Streamlit Web GUI:
+    .venv\Scripts\streamlit.exe run app\dashboard.py
+- Starts the local web dashboard and opens http://localhost:8501 in your browser.
+- First time only: press Enter (leave "Email:" blank) in the terminal prompt.
+- To stop the dashboard: press Ctrl + C in the Command Prompt window.
+
+
+3. CLI IMAGE PROCESSING COMMANDS (main.py)
+--------------------------------------------------------------------------------
+View All Available CLI Options:
+    .venv\Scripts\python.exe main.py --help
+- Displays all flags, modes, and filter choices.
+
+Generate Synthetic Sample Images:
+    .venv\Scripts\python.exe main.py --mode generate-samples
+- Creates synthetic_512.png, synthetic_1080p.png, synthetic_4K.png, and synthetic_8K.png inside data\sample_images\.
+
+Run Sequential Mode (Baseline):
+    .venv\Scripts\python.exe main.py --mode sequential --filter sobel_edges --input data\sample_images\synthetic_1080p.png
+- Runs the filter on 1 CPU process (baseline time T_seq) and saves output to results\output_images\.
+
+Run Parallel Mode (Multiprocessing - Fast Multi-Core):
+    .venv\Scripts\python.exe main.py --mode parallel --filter sobel_edges --workers 4 --input data\sample_images\synthetic_1080p.png --verify
+- Splits the image into 4 horizontal strips with halo rows across 4 processes (ProcessPoolExecutor).
+- --verify compares output against sequential and prints speedup and match=True (max_diff=0).
+
+Run Threaded Mode (Demonstrates Python GIL Limitation):
+    .venv\Scripts\python.exe main.py --mode threaded --filter gaussian_blur --workers 4 --input data\sample_images\synthetic_1080p.png --verify
+- Runs 4 threads inside 1 process (ThreadPoolExecutor) to show Python GIL contention slowing down convolution.
+
+Run Distributed Mode (Auto-Spawned Local TCP Workers):
+    .venv\Scripts\python.exe main.py --mode distributed --filter pipeline --workers 4 --input data\sample_images\synthetic_4K.png --verify
+- Starts a TCP coordinator, launches 4 separate local worker OS processes, distributes tiles via a dynamic pull queue, and prints compute, serialize, network overhead, bytes, and task counts per worker.
+
+Run on Your Own Photo & Save to Custom Output Path:
+    .venv\Scripts\python.exe main.py --mode parallel --filter pipeline --workers 4 --input "C:\path\to\photo.jpg" --output "results\output_images\my_output.png" --verify
+- Available --filter names: grayscale, gaussian_blur, sobel_edges, sharpen, histogram_equalization, brightness_contrast, pipeline
+- Optional: add "--repeat 3" to average execution time over 3 runs.
+
+
+4. DISTRIBUTED MULTI-TERMINAL & MULTI-MACHINE (LAN) COMMANDS
+--------------------------------------------------------------------------------
+Start Persistent Background Workers (Windows Script):
+    scripts\run_workers.bat 4 127.0.0.1 9000
+- Launches 4 persistent local worker nodes connecting to 127.0.0.1:9000.
+
+Start a Single Worker Node Manually (Local or Another LAN PC):
+    .venv\Scripts\python.exe main.py --mode worker --host 192.168.1.10 --port 9000 --persistent
+- Replace 192.168.1.10 with the Coordinator PC's IPv4 address (check via "ipconfig"), or use 127.0.0.1 if on the same laptop.
+- --persistent keeps the worker alive waiting for multiple jobs.
+
+Start Distributed Coordinator for External / LAN Workers:
+    .venv\Scripts\python.exe main.py --mode distributed --external-workers --host 0.0.0.0 --port 9000 --workers 4 --filter pipeline --input data\sample_images\synthetic_4K.png --verify
+- Listens on all network interfaces (0.0.0.0:9000) and waits for external workers to connect and pull tiles.
+
+
+5. BENCHMARK & TEST COMMANDS
+--------------------------------------------------------------------------------
+Run All Automated Tests (39 Tests):
+    .venv\Scripts\python.exe -m pytest -v
+- Verifies all 7 filters, pixel-identical outputs across sequential/parallel/threaded/distributed, dynamic load balancing, worker crash recovery, and timeout recovery.
+
+Show Live Distributed Fault Tolerance & Load Balancing Demo:
+    .venv\Scripts\python.exe -m pytest tests\test_distributed.py -k "load_balancing or fault_tolerance" -v -s
+- Prints coordinator logs showing crashed/timed-out workers and tasks automatically reassigned to healthy workers.
+
+Run Quick Benchmark (512, 1080p, 4K):
+    .venv\Scripts\python.exe main.py --mode benchmark --quick
+- Runs a faster benchmark subset and regenerates results\benchmark_results.csv, results\benchmark_summary.json, and all 6 PNG charts in results\charts\.
+
+Run Full Benchmark (512, 1080p, 4K, 8K + All 7 Filters):
+    .venv\Scripts\python.exe main.py --mode benchmark
+- Runs the complete experiment matrix (~5-7 minutes) and saves CSV, JSON, and charts.
+
+Run Complete End-to-End Script:
+    scripts\run_all.bat
+- Automatically runs sample generation, all pytest tests, sample CLI commands across every mode, and the full benchmark.
+
+
+6. HOW TO USE EVERY CONTROL & CLICK IN THE STREAMLIT APP (app\dashboard.py)
+--------------------------------------------------------------------------------
+Left Sidebar - Section "1. Input Image":
+- Radio button ("Sample image" / "Upload image"):
+  * Click "Sample image" -> use the "Sample resolution" dropdown to pick 512, 1080p, or 4K.
+  * Click "Upload image" -> click "Browse files" to upload any .png, .jpg, .jpeg, or .bmp image from your computer.
+
+Left Sidebar - Section "2. Operation & Execution Mode":
+- "Filter operation" dropdown:
+  * Pick one of the 7 filters: grayscale, gaussian_blur, sobel_edges, sharpen, histogram_equalization, brightness_contrast, pipeline.
+  * Selecting "gaussian_blur" reveals "Kernel size" (3, 5, 7, 9, 11) and "Sigma" (0.5 to 4.0).
+  * Selecting "brightness_contrast" reveals "Contrast (alpha)" and "Brightness (beta)" sliders.
+- "Execution mode" dropdown:
+  * "Compare All Modes (Side-by-Side)" - runs Sequential, Parallel, Threaded, and Distributed on your chosen image and compares all four in one table.
+  * "Sequential" - runs baseline single-process mode only.
+  * "Parallel (ProcessPool)" - runs multiprocessing with halo rows only.
+  * "Threaded (GIL Demo)" - runs Python threading only.
+  * "Distributed (TCP)" - runs TCP Coordinator + worker processes and displays network/serialization telemetry.
+- "Workers (p)" slider:
+  * Drag from 1 up to your logical CPU count (8) to set how many parallel/distributed workers to use.
+- "Run Filter" button (blue primary button):
+  * Click to run the selected filter and mode(s) live.
+
+Top Tab 1 - "Interactive Runner":
+- Before clicking "Run Filter": displays a preview of your chosen input image.
+- After clicking "Run Filter":
+  * Original Image vs. Processed Image: shown side by side to inspect image quality and confirm no tile border seams exist.
+  * Live Timing & Speedup table: shows Mode, Workers, Time (s), Speedup, Efficiency, and Pixel Match (PASS (max_diff=0)).
+  * Distributed TCP Telemetry (shown when Distributed or Compare All Modes runs): displays 4 metric cards (Compute Share, Serialize Overhead, Network & Queue, Data Transferred) plus dynamic task distribution per worker.
+
+Top Tab 2 - "Benchmark & Amdahl Analysis":
+- "Run Full Benchmark (512, 1080p, 4K, 8K)" button: click to re-run the complete ~5-7 min benchmark live with a progress bar and update all tables/charts.
+- "Run Quick Benchmark (512, 1080p, 4K)" button: click for a faster ~1-2 min benchmark refresh.
+- "Measured Benchmark Data (results/benchmark_results.csv)" table: displays all saved benchmark rows (click column headers to sort, or hover to search/download CSV).
+- "Amdahl's Law Fitted Serial Fraction (s)" table: displays fitted serial fraction s, parallel fraction (1 - s), theoretical max speedup (1/s), and measured parallel speedups.
+- "Generated Performance Charts" grid: displays all 6 charts (Time vs. Workers, Speedup vs. Workers, Efficiency vs. Workers, Mode & Filter Comparison, Distributed Overhead Breakdown, Amdahl's Law Analysis).

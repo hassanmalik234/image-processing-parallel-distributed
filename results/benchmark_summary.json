@@ -1,0 +1,126 @@
+{
+  "hardware": {
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+    "python_version": "3.12.16",
+    "logical_cpus": 8,
+    "physical_cores": 4,
+    "ram_gb": 7.81
+  },
+  "primary_filter": "gaussian_blur",
+  "sizes": [
+    "512",
+    "1080p",
+    "4K",
+    "8K"
+  ],
+  "worker_counts": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "amdahl": {
+    "512": {
+      "parallel_serial_fraction": 0.55,
+      "parallel_fraction": 0.45,
+      "max_theoretical_speedup_proc": 1.82,
+      "distributed_serial_fraction": 0.949,
+      "karp_flatt_proc": {
+        "2": 0.181,
+        "4": 0.3777,
+        "8": 0.7735
+      },
+      "measured_proc_speedup": {
+        "1": 0.889,
+        "2": 1.694,
+        "4": 1.875,
+        "8": 1.247
+      },
+      "predicted_proc_speedup": {
+        "1": 1.0,
+        "2": 1.29,
+        "4": 1.509,
+        "8": 1.649
+      }
+    },
+    "1080p": {
+      "parallel_serial_fraction": 0.238,
+      "parallel_fraction": 0.762,
+      "max_theoretical_speedup_proc": 4.2,
+      "distributed_serial_fraction": 0.178,
+      "karp_flatt_proc": {
+        "2": -0.2176,
+        "4": 0.0342,
+        "8": 0.3834
+      },
+      "measured_proc_speedup": {
+        "1": 1.513,
+        "2": 2.556,
+        "4": 3.628,
+        "8": 2.172
+      },
+      "predicted_proc_speedup": {
+        "1": 1.0,
+        "2": 1.616,
+        "4": 2.334,
+        "8": 3.001
+      }
+    },
+    "4K": {
+      "parallel_serial_fraction": 0.234,
+      "parallel_fraction": 0.766,
+      "max_theoretical_speedup_proc": 4.27,
+      "distributed_serial_fraction": 0.133,
+      "karp_flatt_proc": {
+        "2": 0.1026,
+        "4": 0.1002,
+        "8": 0.2925
+      },
+      "measured_proc_speedup": {
+        "1": 1.346,
+        "2": 1.814,
+        "4": 3.076,
+        "8": 2.625
+      },
+      "predicted_proc_speedup": {
+        "1": 1.0,
+        "2": 1.621,
+        "4": 2.35,
+        "8": 3.033
+      }
+    },
+    "8K": {
+      "parallel_serial_fraction": 0.215,
+      "parallel_fraction": 0.785,
+      "max_theoretical_speedup_proc": 4.65,
+      "distributed_serial_fraction": 0.101,
+      "karp_flatt_proc": {
+        "2": 0.3095,
+        "4": 0.0791,
+        "8": 0.2638
+      },
+      "measured_proc_speedup": {
+        "1": 1.154,
+        "2": 1.527,
+        "4": 3.233,
+        "8": 2.81
+      },
+      "predicted_proc_speedup": {
+        "1": 1.0,
+        "2": 1.646,
+        "4": 2.432,
+        "8": 3.194
+      }
+    }
+  },
+  "charts": {
+    "time_vs_workers": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\charts\\time_vs_workers.png",
+    "speedup_vs_workers": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\charts\\speedup_vs_workers.png",
+    "efficiency_vs_workers": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\charts\\efficiency_vs_workers.png",
+    "mode_comparison_bars": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\charts\\mode_comparison_bars.png",
+    "distributed_overhead_breakdown": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\charts\\distributed_overhead_breakdown.png",
+    "amdahl_analysis": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\charts\\amdahl_analysis.png"
+  },
+  "csv_path": "D:\\downloads 1\\image processing using sequencing paralell and distributed computing\\results\\benchmark_results.csv"
+}
