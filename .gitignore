@@ -25,3 +25,6 @@ desktop.ini
 
 # Regenerable oversized (>50 MB) synthetic 8K image (generated via: python main.py --mode generate-samples)
 data/sample_images/synthetic_8K.png
+
+# Microsoft Word lock/temp files
+~$*.docx

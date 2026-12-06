@@ -155,6 +155,8 @@ The coordinator listens on TCP so worker machines on the same Wi-Fi/Ethernet LAN
 
 ## Measured Benchmark Highlights
 
+> **Note:** The summary table below reflects an earlier benchmark run. The canonical latest dataset used in the FYP Word report is [`results/benchmark_results.csv`](results/benchmark_results.csv) and [`results/benchmark_summary.json`](results/benchmark_summary.json).
+
 Measured on an Intel Core i5-8265U (4 physical cores / 8 logical threads, 7.81 GB RAM, Windows 10, Python 3.12.16) running `gaussian_blur` (`7×7` kernel):
 
 | Resolution | Sequential | Parallel (`p=4`) | Threaded GIL (`p=4`) | Distributed TCP (`p=4`) |
@@ -171,3 +173,20 @@ Measured on an Intel Core i5-8265U (4 physical cores / 8 logical threads, 7.81 G
 ![Distributed Overhead Breakdown](results/charts/distributed_overhead_breakdown.png)
 
 Full analysis, Amdahl's Law modeling, and **10 viva questions & answers** are documented in [`docs/report.md`](docs/report.md) and [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## Documentation
+
+- **FYP-Style Word Report:** [`docs/PDC_Project_Report.docx`](docs/PDC_Project_Report.docx) (39 pages, blank Page 1, auto-updated TOC/LOF/LOT, strict B&W formatting, 16 embedded 300-DPI greyscale figures, 20 tables, IEEE references)
+- **Running Project Log:** [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md)
+- **Report Builder & Figure Scripts:** [`docs/report_builder/`](docs/report_builder/)
+
+To regenerate the figures, rebuild the Word document, and update TOC/LOF/LOT fields via Microsoft Word COM:
+
+```powershell
+.venv\Scripts\python.exe docs\report_builder\make_figures.py
+.venv\Scripts\python.exe docs\report_builder\build_report.py
+.venv\Scripts\python.exe docs\report_builder\update_fields.py
+.venv\Scripts\python.exe docs\report_builder\verify_report.py
+```
